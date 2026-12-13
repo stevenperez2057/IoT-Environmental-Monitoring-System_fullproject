@@ -1,76 +1,74 @@
 # IoT Environmental Monitoring System
+This real-time environmental monitoring system, based on the ESP32, is designed to measure and track temperature, humidity, CO, and NO2 levels. The project integrates embedded hardware, an on-device display interface, a backend for data storage, and a remote monitoring application. It is well-suited for use in laboratories, classrooms, small workshops, or any environment requiring localized air quality alerts.
 
-Hệ thống giám sát môi trường thời gian thực sử dụng ESP32, được thiết kế để đo và theo dõi các thông số nhiệt độ, độ ẩm, khí CO và khí NO2. Dự án kết hợp phần cứng nhúng, giao diện hiển thị tại thiết bị, backend lưu trữ dữ liệu và ứng dụng giám sát từ xa, phù hợp cho các mô hình phòng thí nghiệm, lớp học, nhà xưởng nhỏ hoặc khu vực cần cảnh báo chất lượng không khí cục bộ.
+The device can operate independently via an onboard touchscreen while simultaneously synchronizing data to a backend server whenever a WiFi connection is available. Users can view real-time measurements, adjust alert thresholds, toggle between automatic and manual control modes, and monitor the status of relays and the buzzer—either through the device’s own interface or via the remote application.
 
-Thiết bị có thể hoạt động độc lập với màn hình cảm ứng tại chỗ, đồng thời đồng bộ dữ liệu lên backend khi có WiFi. Người dùng có thể quan sát thông số đo, thay đổi ngưỡng cảnh báo, chuyển chế độ điều khiển tự động/thủ công và theo dõi trạng thái relay, buzzer thông qua giao diện thiết bị hoặc ứng dụng.
+## Project Images
 
-## Hình ảnh dự án
-
-| Mặt trước thiết bị | Góc nhìn tổng thể |
+| Front View of the Device | Overall View |
 | --- | --- |
-| ![Mặt trước thiết bị IoT](images/Picture1.png) | ![Thiết bị IoT hoàn thiện với vỏ và cổng kết nối](images/Picture2.png) |
+| ![Front view of the IoT device](images/Picture1.png) | ![Completed IoT device with enclosure and ports](images/Picture2.png) |
 
-| Giao diện chế độ tự động | Giao diện chế độ thủ công |
+| Automatic Mode Interface | Manual Mode Interface |
 | --- | --- |
-| ![Màn hình thiết bị ở chế độ tự động](images/Picture3.png) | ![Màn hình thiết bị ở chế độ thủ công](images/Picture4.png) |
+| ![Device screen in automatic mode](images/Picture3.png) | ![Device screen in manual mode](images/Picture4.png) |
 
-## Chức năng chính
+## Key Features
 
-- Đo nhiệt độ và độ ẩm bằng cảm biến SHT31.
-- Đo nồng độ khí CO và NO2 qua ngõ ADC của ESP32.
-- Hiển thị dữ liệu trực tiếp trên màn hình TFT cảm ứng.
-- Quản lý thời gian bằng RTC DS3231 và có thể đồng bộ NTP khi kết nối mạng.
-- Điều khiển 3 relay và buzzer theo hai chế độ:
-  - `Auto`: tự động bật/tắt relay dựa trên ngưỡng nhiệt độ, độ ẩm, CO và NO2.
-  - `Manual`: người dùng bật/tắt relay trực tiếp trên màn hình hoặc từ ứng dụng.
-- Cho phép chỉnh ngưỡng cảnh báo ngay trên thiết bị.
-- Kết nối WiFi, gửi telemetry lên backend và nhận trạng thái điều khiển từ server.
-- Backend hỗ trợ REST API, MQTT, Socket.IO realtime, xác thực JWT và lưu dữ liệu bằng SQLite.
-- Ứng dụng Flutter dùng để đăng nhập, xem danh sách thiết bị, theo dõi chỉ số và quản lý điều khiển từ xa.
-- Có thiết kế PCB bằng KiCad và mô hình cơ khí bằng SolidWorks/STEP.
+- Measures temperature and humidity using an SHT31 sensor.
+- Measures CO and NO2 gas concentrations via the ESP32’s ADC inputs.
+- Displays data directly on a TFT touchscreen.
+- Manages time using a DS3231 RTC, with support for NTP synchronization when connected to a network.
+- Controls three relays and a buzzer through two operating modes:
+- `Auto`: Automatically toggles relays based on predefined thresholds for temperature, humidity, CO, and NO2 levels. - `Manual`: Users can toggle the relay directly via the device screen or the application.
+- Allows for the configuration of alert thresholds directly on the device.
+- WiFi connectivity: transmits telemetry to the backend and receives control commands from the server.
+- Backend supports REST API, MQTT, and real-time Socket.IO; utilizes JWT for authentication and SQLite for data storage.
+- Flutter application: handles user login, device list management, metric monitoring, and remote control.
+- Includes PCB design (created in KiCad) and mechanical modeling (developed in SolidWorks/STEP).
 
-## Kiến trúc hệ thống
+## System Architecture
 
 ```text
-ESP32 + cảm biến + relay + buzzer + TFT
-        |
-        | HTTP / WiFi
-        v
-Backend Fastify + SQLite + MQTT + Socket.IO
-        |
-        | REST API / realtime
-        v
-Ứng dụng Flutter giám sát và điều khiển
+ESP32 + Sensors + Relay + Buzzer + TFT Display
+| 
+| HTTP / WiFi
+v
+Backend (Fastify + SQLite + MQTT + Socket.IO)
+| 
+| REST API / Real-time
+v
+Flutter Application (Monitoring & Control)
 ```
 
-Firmware ESP32 được tổ chức theo các module riêng cho cảm biến, WiFi, RTC, relay, giao diện và bộ điều phối chính. `AppController` chạy nhiều task FreeRTOS để tách riêng cập nhật giao diện, đọc cảm biến, điều khiển relay và đồng bộ backend, giúp thiết bị phản hồi ổn định hơn khi vừa hiển thị vừa truyền dữ liệu.
+The ESP32 firmware is organized into modular components for sensors, WiFi, RTC, relays, the user interface, and a central coordinator. The `AppController` manages multiple FreeRTOS tasks—separating UI updates, sensor readings, relay control, and backend synchronization—ensuring stable device responsiveness during simultaneous display operations and data transmission.
 
-Backend đóng vai trò trung gian lưu dữ liệu thiết bị, quản lý trạng thái điều khiển mong muốn, nhận telemetry từ ESP32 và phát cập nhật realtime cho ứng dụng. Frontend Flutter cung cấp giao diện đăng nhập, danh sách thiết bị, trang chi tiết thiết bị, biểu đồ/chỉ số đo và quản lý người dùng.
+The backend acts as an intermediary, storing device data, managing desired control states, receiving telemetry from the ESP32, and broadcasting real-time updates to the application. The Flutter frontend provides a user interface for login, device listing, detailed device views, data visualization (charts/metrics), and user management.
 
-## Cấu trúc thư mục
+## Directory Structure
 
 ```text
 .
-├── Code/
-│   ├── backend/backend/          # Backend Fastify, SQLite, MQTT, Socket.IO
-│   ├── firmware/IoT_ESP32_Local/ # Firmware ESP32 Arduino/C++
-│   └── frontend/                 # Ứng dụng Flutter
-├── PCB/                          # File thiết kế PCB KiCad, BOM và Gerber
-├── Solidwork/                    # Mô hình cơ khí và file STEP
-├── images/                       # Hình ảnh thiết bị và giao diện thực tế
+``` ├── Code/
+│   ├── backend/backend/          # Backend (Fastify, SQLite, MQTT, Socket.IO)
+│   ├── firmware/IoT_ESP32_Local/ # ESP32 Firmware (Arduino/C++)
+│   └── frontend/                 # Flutter Application
+├── PCB/                          # KiCad PCB design files, BOM, and Gerber files
+├── Solidwork/                    # Mechanical models and STEP files
+├── images/                       # Images of the device and the actual user interface
 ├── LICENSE
 └── README.md
 ```
 
-## Công nghệ sử dụng
+## Technologies Used
 
-- Phần cứng: ESP32, SHT31, cảm biến khí CO/NO2, RTC DS3231, TFT cảm ứng, relay, buzzer.
-- Firmware: Arduino/C++, FreeRTOS task, HTTPClient, WiFi, giao diện cảm ứng.
+- Hardware: ESP32, SHT31, CO/NO2 gas sensors, RTC DS3231, touchscreen TFT display, relay, buzzer.
+- Firmware: Arduino/C++, FreeRTOS tasks, HTTPClient, WiFi, touchscreen interface.
 - Backend: Node.js, Fastify, SQLite (`better-sqlite3`), JWT, MQTT.js, Socket.IO.
 - Frontend: Flutter, Material 3, REST API.
-- Thiết kế phần cứng: KiCad, SolidWorks.
+- Hardware Design: KiCad, SolidWorks.
 
-## Chạy backend
+## Running the Backend
 
 ```bash
 cd Code/backend/backend
@@ -79,41 +77,39 @@ npm run seed
 npm run dev
 ```
 
-Backend mặc định chạy tại:
+The backend runs by default at:
 
 ```text
 http://localhost:3000
 ```
-Tài khoản mặc định sau khi seed:
+Default credentials after seeding:
 
 ```text
 Username: admin
 Password: Admin@123
 ```
-## Firmware ESP32
-Firmware nằm tại:
+## ESP32 Firmware
+The firmware is located at:
 
 ```text
 Code/firmware/IoT_ESP32_Local
 ```
-Mở file `IoT_ESP32_Local.ino` bằng Arduino IDE hoặc môi trường tương thích ESP32, cài các thư viện cần thiết cho màn hình TFT, cảm ứng, WiFi và cảm biến, sau đó nạp chương trình vào ESP32. Khi thiết bị khởi động, hệ thống sẽ đọc cảm biến định kỳ, cập nhật màn hình, xử lý điều khiển relay/buzzer và đồng bộ dữ liệu với backend nếu đã cấu hình WiFi và Backend URL.
-
-## Ứng dụng Flutter
-Ứng dụng nằm tại:
+Open the `IoT_ESP32_Local.ino` file using the Arduino IDE or an ESP32-compatible development environment. Install the necessary libraries for the TFT display, touchscreen, WiFi, and sensors, then upload the program to the ESP32. Upon startup, the system will periodically read sensor data, update the display, manage relay/buzzer controls, and synchronize data with the backend (provided that WiFi and the Backend URL have been configured). ## Flutter Application
+The application is located at:
 
 ```text
 Code/frontend
 ```
-Chạy ứng dụng:
+To run the application:
 ```bash
 cd Code/frontend
 flutter pub get
 flutter run
 ```
-Ứng dụng dùng API backend để đăng nhập, lấy danh sách thiết bị, xem dữ liệu realtime và gửi lệnh điều khiển.
+The application interacts with the backend API to handle user login, retrieve the list of devices, view real-time data, and send control commands.
 
-## Ghi chú
-- Cấu hình backend có thể tham khảo trong `Code/backend/backend/.env.example`.
-- File thiết kế PCB, BOM và Gerber nằm trong thư mục `PCB`.
-- Mô hình cơ khí của thiết bị nằm trong thư mục `Solidwork`.
-- Thiết bị có thể hoạt động cục bộ trên màn hình cảm ứng ngay cả khi chưa kết nối backend, nhưng cần WiFi và Backend URL để đồng bộ dữ liệu từ xa.
+## Notes
+- Backend configuration details can be found in `Code/backend/backend/.env.example`.
+- PCB design files, the Bill of Materials (BOM), and Gerber files are located in the `PCB` directory.
+- Mechanical models of the device are located in the `Solidwork` directory.
+- The device can operate locally via its touchscreen interface even without a backend connection; however, a WiFi connection and a valid Backend URL are required for remote data synchronization.
